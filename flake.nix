@@ -56,6 +56,30 @@
             rust-overlay.overlays.default
             neovim-nightly-overlay.overlays.default
             (final: prev: {
+              clash-verge-rev = let
+                original = prev.clash-verge-rev;
+                unwrapped = original.passthru.unwrapped.overrideAttrs (old: {
+                  buildInputs = (old.buildInputs or []) ++ [final.aws-lc];
+                });
+                # Clear the old install script's string context so it doesn't retain the original unwrapped derivation.
+                installPhase = builtins.replaceStrings
+                  [(toString original.passthru.unwrapped)]
+                  [(toString unwrapped)]
+                  (builtins.unsafeDiscardStringContext original.installPhase);
+              in
+                original.overrideAttrs (old: {
+                  inherit installPhase;
+                  # Restore the other store paths referenced by installPhase.
+                  buildInputs = [
+                    old.passthru.service
+                    final.mihomo
+                    final.v2ray-geoip
+                    final.v2ray-domain-list-community
+                    final.dbip-country-lite
+                  ];
+                  passthru = old.passthru // {inherit unwrapped;};
+                });
+
               vcv-rack = prev.vcv-rack.overrideAttrs (old: {
                 # Upstream GitHub PR pages can 404 while patch-diff still serves
                 # the same patch; keep nixpkgs' expected normalized hash.
