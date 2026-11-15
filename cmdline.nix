@@ -91,6 +91,7 @@ in {
     piAcp
     herdr
     tuios
+    bubblewrap
     # ocr
     # tesseract
 
