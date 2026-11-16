@@ -60,6 +60,8 @@
                 original = prev.clash-verge-rev;
                 unwrapped = original.passthru.unwrapped.overrideAttrs (old: {
                   buildInputs = (old.buildInputs or []) ++ [final.aws-lc];
+                  # Work around a rustc/LLVM SIGILL optimizing this crate with its release profile.
+                  env = (old.env or {}) // {CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";};
                 });
                 # Clear the old install script's string context so it doesn't retain the original unwrapped derivation.
                 installPhase = builtins.replaceStrings
@@ -120,6 +122,9 @@
               });
 
               ly = prev.ly.overrideAttrs (old: {
+                # Avoid a Zig 0.17.1 compiler segfault seen with the default -j4 build.
+                enableParallelBuilding = false;
+
                 # Make postPatch's `ln -s ... $ZIG_GLOBAL_CACHE_DIR/p` not explode
                 prePatch =
                   (old.prePatch or "")

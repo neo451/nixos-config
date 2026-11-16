@@ -102,7 +102,8 @@ in {
 
     # writing
     pandoc
-    texliveFull
+    # Includes XeLaTeX; for CJK PDFs use --pdf-engine=xelatex and Sarasa Gothic SC.
+    texliveSmall
     poppler-utils
     rime-ls
     translate-shell
