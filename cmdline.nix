@@ -68,9 +68,9 @@ in {
   };
 
   home.packages = with pkgs; [
-    cmake
     vim
     wget
+    vis
 
     git
     jujutsu
