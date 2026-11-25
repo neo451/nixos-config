@@ -180,6 +180,7 @@ in {
     bc
     zip
     unzip
+    unrar
 
     # tui
     htop
