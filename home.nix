@@ -144,6 +144,7 @@ in {
     xdg-utils # xdg-mime for app2unit URL handling
     hyprshot
     wl-clipboard # copy & paste
+    cliphist # Wayland clipboard history
     rofi # app launcher
     hyprlock
     awww

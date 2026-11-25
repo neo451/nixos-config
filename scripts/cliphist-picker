@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec nvim --cmd 'let g:cliphist_standalone = 1' -c 'lua require("cliphist_picker").open()'

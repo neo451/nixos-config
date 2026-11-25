@@ -17,7 +17,7 @@
       enable = true;
       device = "nodev";
       efiSupport = true;
-      configurationLimit = 6;
+      configurationLimit = 2;
       extraEntries = ''
         menuentry "Windows" {
         	search --file --no-floppy --set=root /EFI/Microsoft/Boot/bootmgfw/efi
@@ -57,7 +57,6 @@
     alsa.enable = true;
     pulse.enable = true;
     alsa.support32Bit = true;
-    jack.enable = true;
   };
 
   services.samba = {
