@@ -12,6 +12,9 @@
         "VIMRUNTIME=/home/n451/Clone/neovim/runtime "
         + "/home/n451/Clone/neovim/build/bin/nvim --luamod-dev";
     };
+    interactiveShellInit = ''
+      set -g fish_greeting
+    '';
     shellInit = ''
       set -gx BROWSER wsl-open
       set -gx NODE_USE_ENV_PROXY 1

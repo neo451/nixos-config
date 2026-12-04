@@ -4,7 +4,7 @@
     settings = {
       aws.disabled = true;
       gcloud.disabled = true;
-      scan_timeout = 100;
+      scan_timeout = 1000;
       git_branch = {
         disabled = true;
       };
