@@ -188,7 +188,7 @@ in {
     tokei
     # w3m
     # neomutt
-    # glow
+    glow
     # vhs
 
     # audio and video cli
