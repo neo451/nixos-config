@@ -153,6 +153,7 @@ in {
     jq
     yq
     yazi
+    nnn
 
     tree-sitter
 
