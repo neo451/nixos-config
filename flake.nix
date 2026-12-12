@@ -1,7 +1,7 @@
 {
   description = "A simple NixOS flake";
   inputs = {
-bennu.url = "github:nsjsv/Bennu/stable";   # release candidates: github:nsjsv/Bennu/preview
+    bennu.url = "github:nsjsv/Bennu/stable"; # release candidates: github:nsjsv/Bennu/preview
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     systems.url = "github:nix-systems/x86_64-linux";
     caelestia-shell = {
@@ -65,7 +65,8 @@ bennu.url = "github:nsjsv/Bennu/stable";   # release candidates: github:nsjsv/Be
                   env = (old.env or {}) // {CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";};
                 });
                 # Clear the old install script's string context so it doesn't retain the original unwrapped derivation.
-                installPhase = builtins.replaceStrings
+                installPhase =
+                  builtins.replaceStrings
                   [(toString original.passthru.unwrapped)]
                   [(toString unwrapped)]
                   (builtins.unsafeDiscardStringContext original.installPhase);
