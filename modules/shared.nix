@@ -28,17 +28,6 @@ in {
   time.timeZone = "Asia/Shanghai";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  nixpkgs.overlays = [
-    (final: prev: {
-      librime =
-        (prev.librime.override {
-          plugins = [pkgs.librime-lua pkgs.librime-octagram];
-        }).overrideAttrs (old: {
-          buildInputs = (old.buildInputs or []) ++ [pkgs.luajit];
-        });
-    })
-  ];
-
   environment.variables = {
     EDITOR = "nvim";
     RIME_DATA_DIR = "${pkgs.rime-data}/share/rime-data";
@@ -134,8 +123,8 @@ in {
   nixpkgs.config = {
     allowUnfree = true;
     permittedInsecurePackages = [
-      "electron-36.9.5"
-      # Zotero 10.0.4 currently bundles Firefox ESR 140, which is EOL.
+      # Zotero currently depends on Firefox ESR 140, which is EOL.
+      # Keep this narrowly scoped exemption until nixpkgs updates Zotero.
       "firefox-esr-140-bin-unwrapped-140.17.0esr"
     ];
   };

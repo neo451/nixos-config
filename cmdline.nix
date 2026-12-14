@@ -28,7 +28,7 @@ in {
     source = builtins.path {
       path = ./scripts;
       name = "home-scripts";
-      filter = path: type: builtins.baseNameOf path != ".youtube-download-archive";
+      filter = path: _type: builtins.baseNameOf path != ".youtube-download-archive";
     };
     recursive = true;
     executable = true;
@@ -247,7 +247,6 @@ in {
     python3
     pyright
     black
-    # python313Packages.playwright
     # python313Packages.pydbus
 
     # js
