@@ -87,7 +87,7 @@ in {
     # gui apps
     kitty
     ghostty
-    wechat-uos
+    wechat
     qq
     zotero
     zed-editor
