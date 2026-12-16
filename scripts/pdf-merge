@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: pdf-merge [-o OUTPUT.pdf] [--] INPUT...
+
+Merge PDFs and images into one PDF, preserving input and page order.
+Image formats supported by ImageMagick (such as JPEG, PNG, GIF, TIFF and
+WebP) are converted to PDF pages. Multi-page inputs retain all pages.
+
+Options:
+  -o, --output FILE  Output file (default: merged.pdf; existing file replaced)
+  -h, --help         Show this help
+  --                 Treat remaining arguments as filenames
+
+An input cannot also be the output. Filenames beginning with '-' must follow --.
+Requires ImageMagick (magick), qpdf, file, and coreutils.
+
+Examples:
+  pdf-merge cover.png chapter.pdf photo.jpg
+  pdf-merge -o book.pdf first.pdf scan.tiff last.pdf
+  pdf-merge -o result.pdf -- -scan.png
+EOF
+}
+
+output=merged.pdf
+inputs=()
+while (($#)); do
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    -o|--output)
+      if (($# < 2)); then echo 'pdf-merge: missing output filename' >&2; exit 1; fi
+      output=$2
+      shift 2
+      ;;
+    --) shift; inputs+=("$@"); break ;;
+    -*) echo "pdf-merge: unknown option: $1 (use -- before filenames beginning with -)" >&2; exit 1 ;;
+    *) inputs+=("$1"); shift ;;
+  esac
+done
+
+if ((${#inputs[@]} == 0)); then
+  echo 'pdf-merge: provide at least one input; see --help' >&2
+  exit 1
+fi
+if [[ -z $output || -d $output ]]; then
+  echo 'pdf-merge: output must be a file' >&2
+  exit 1
+fi
+for tool in magick qpdf file realpath; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "pdf-merge: required command not found: $tool" >&2
+    exit 1
+  fi
+done
+
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+pages=()
+for input in "${inputs[@]}"; do
+  if [[ ! -f $input || ! -r $input ]]; then
+    echo "pdf-merge: cannot read input: $input" >&2
+    exit 1
+  fi
+  if [[ -e $output && $output -ef $input ]]; then
+    echo "pdf-merge: output is also an input: $input" >&2
+    exit 1
+  fi
+  input=$(realpath -e -- "$input")
+  if [[ $(file -b --mime-type -- "$input") == application/pdf ]]; then
+    pages+=("$input")
+  else
+    converted="$tmp/image-${#pages[@]}.pdf"
+    if ! magick "$input" -auto-orient "$converted"; then
+      echo "pdf-merge: could not convert image: $input" >&2
+      exit 1
+    fi
+    pages+=("$converted")
+  fi
+done
+
+qpdf --empty --pages "${pages[@]}" -- "$tmp/merged.pdf"
+mv -f -- "$tmp/merged.pdf" "$output"

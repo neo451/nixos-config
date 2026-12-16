@@ -35,6 +35,7 @@ in {
   };
 
   home.sessionPath = [
+    "$HOME/scripts"
     "$HOME/.cargo/bin"
   ];
 

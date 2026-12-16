@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 PRESETS="Pomodoro (25/5)
 Deep Work (50/10)
@@ -29,4 +29,13 @@ case "$choice" in
     ;;
 esac
 
-pomodoro $work $break
+# This picker is also named pomodoro; find the timer without calling ourselves.
+IFS=: read -r -a path_dirs <<< "$PATH"
+for dir in "${path_dirs[@]}"; do
+  timer="${dir:-.}/pomodoro"
+  if [[ -f $timer && -x $timer && ! $timer -ef $0 ]]; then
+    exec "$timer" "$work" "$break"
+  fi
+done
+echo 'pomodoro: timer command not found in PATH' >&2
+exit 1
